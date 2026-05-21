@@ -69,21 +69,18 @@ Cada instancia:
 # 📁 Estructura del Proyecto
 
 ```txt
-Administrador-Bases-Datos/
+parcial3/
 │
 ├── main.go
 │
 ├── handlers/
-│   ├── provision.go
+│   ├── dashboard.go
 │   ├── logs.go
-│   └── ...
+│   └── provision.go
 │
 ├── vbox/
 │   ├── ssh.go
-│   ├── virtualbox.go
-│   └── ...
+│   └── vm.go
 │
-├── templates/
-│   └── index.html
-│
-└── static/
+└──  templates/
+    └── index.html
