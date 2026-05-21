@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Administrador de Bases de Datos</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f5fb;
+      --card: rgba(255, 255, 255, 0.75);
+      --card-border: rgba(255, 255, 255, 0.7);
+
+      --text: #1e293b;
+      --text-soft: #64748b;
+
+      --blue: #1d6cf2;
+      --blue2: #2563eb;
+      --purple: #7c3aed;
+
+      --green: #10b981;
+      --red: #ef4444;
+
+      --mariadb: #2563eb;
+      --postgres: #14b8a6;
+
+      --shadow:
+        0 10px 30px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background:
+        radial-gradient(circle at left center,
+          rgba(0, 102, 255, 0.25),
+          transparent 20%),
+        radial-gradient(circle at right bottom,
+          rgba(140, 0, 255, 0.25),
+          transparent 22%),
+        var(--bg);
+
+      min-height: 100vh;
+      padding: 38px 22px;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 44px;
+      line-height: 1.05;
+
+      background: linear-gradient(90deg,
+          #1d6cf2 0%,
+          #0f3f97 35%,
+          #3f2b73 65%,
+          #7c3aed 100%);
+
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .main-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 500px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+
+      border-radius: 28px;
+      padding: 40px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+      margin-bottom: 34px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 54px;
+
+      border-radius: 14px;
+      border: 1.5px solid #dbe2ea;
+
+      background: rgba(255, 255, 255, 0.75);
+
+      padding: 0 18px;
+
+      font-size: 0.92rem;
+      font-family: 'Sora', sans-serif;
+      color: var(--text);
+
+      transition: 0.25s ease;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+      background: white;
+    }
+
+    .engine-label,
+    .sql-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .engine-option {
+      position: relative;
+    }
+
+    .engine-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .engine-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      height: 150px;
+
+      border-radius: 18px;
+      border: 1.5px solid #dbe2ea;
+
+      background: rgba(255, 255, 255, 0.72);
+
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .engine-option label:hover {
+      transform: translateY(-2px);
+      border-color: #b9cdf7;
+    }
+
+    .engine-option input:checked+label {
+      border: 2px solid var(--blue);
+      background: rgba(219, 234, 254, 0.55);
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.08);
+    }
+
+    .engine-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .engine-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .engine-version {
+      font-size: 0.72rem;
+      margin-top: 6px;
+      color: #94a3b8;
+      letter-spacing: 0.8px;
+    }
+
+    .sql-drop {
+      position: relative;
+
+      border: 2px dashed #d6dee8;
+      border-radius: 20px;
+
+      padding: 48px 24px;
+
+      background: rgba(255, 255, 255, 0.55);
+
+      text-align: center;
+
+      margin-bottom: 28px;
+
+      transition: 0.25s ease;
+    }
+
+    .sql-drop:hover {
+      border-color: var(--blue);
+      background: rgba(219, 234, 254, 0.3);
+    }
+
+    .sql-drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .sql-drop-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .sql-drop-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sql-drop-hint {
+      margin-top: 6px;
+      color: var(--text-soft);
+      font-size: 0.86rem;
+    }
+
+    #sql-filename {
+      margin-top: 10px;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .btn-create {
+      width: 100%;
+      height: 58px;
+
+      border: none;
+      border-radius: 16px;
+
+      background: linear-gradient(90deg,
+          #1d6cf2 0%,
+          #3155f3 40%,
+          #7c3aed 100%);
+
+      color: white;
+
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Sora', sans-serif;
+
+      cursor: pointer;
+      transition: 0.25s ease;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      box-shadow:
+        0 12px 24px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-create:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 32px rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-create:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* TERMINAL */
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red {
+      background: #ff5f57;
+    }
+
+    .dot-yellow {
+      background: #febc2e;
+    }
+
+    .dot-green {
+      background: #28c840;
+    }
+
+    .terminal-title {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .terminal-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      color: #1e293b;
+
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-body {
+      height: 640px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      padding: 12px;
+
+      overflow-y: auto;
+
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.8;
+
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .terminal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 20px;
+    }
+
+    .log-line {
+      color: #475569;
+      margin-bottom: 4px;
+      animation: fadeIn 0.2s ease;
+      word-break: break-word;
+    }
+
+    .log-line.success .msg {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .log-line.error .msg {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .log-line.info .msg {
+      color: #475569;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* INSTANCIAS */
+
+    .instances-section {
+      max-width: 1250px;
+      margin: 34px auto 0;
+    }
+
+    .instances-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .instances-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .instances-count {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .instance-full {
+      display: grid;
+      grid-template-columns: 5px 1fr;
+      gap: 22px;
+
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+
+      border-radius: 20px;
+
+      padding: 24px;
+
+      border: 1px solid rgba(255, 255, 255, 0.9);
+
+      box-shadow: var(--shadow);
+
+      margin-bottom: 16px;
+    }
+
+    .instance-accent {
+      width: 5px;
+      border-radius: 20px;
+      min-height: 100%;
+    }
+
+    .accent-mariadb {
+      background: linear-gradient(180deg,
+          #2563eb,
+          #60a5fa);
+    }
+
+    .accent-postgres {
+      background: linear-gradient(180deg,
+          #14b8a6,
+          #2dd4bf);
+    }
+
+    .instance-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .instance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .instance-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      padding: 6px 12px;
+
+      border-radius: 999px;
+
+      background: #dcfce7;
+      color: #166534;
+
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .engine-badge {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-mariadb {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-postgres {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .instance-info {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .info-value {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .connection-info {
+      background: rgba(248, 250, 252, 0.9);
+
+      border: 1px solid #e2e8f0;
+
+      border-radius: 14px;
+
+      padding: 16px;
+
+      font-size: 0.8rem;
+      line-height: 1.9;
+
+      font-family: 'JetBrains Mono', monospace;
+
+      color: #475569;
+    }
+
+    .conn-label {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .btn-delete {
+      border: none;
+
+      background: #fee2e2;
+      color: #dc2626;
+
+      border-radius: 12px;
+
+      padding: 10px 16px;
+
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: 'Sora', sans-serif;
+
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .btn-delete:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    @media (max-width: 980px) {
+      h1 {
+        font-size: 2.6rem;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .instance-info {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .terminal-body {
+        height: 400px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 14px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .card {
+        padding: 24px;
+      }
+
+      .instance-info {
+        grid-template-columns: 1fr;
+      }
+
+      .instance-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .top-actions {
+      max-width: 1400px;
+      margin: -10px auto 24px auto;
+
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ===== THEME BUTTON ===== */
+
+    .terminal-wrapper {
+      position: relative;
+    }
+
+    .theme-btn {
+
+      border: 1px solid #dbe2ea;
+
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(10px);
+
+      border-radius: 14px;
+
+      padding: 12px 22px;
+
+      font-family: 'Sora', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+
+      color: #334155;
+
+      cursor: pointer;
+
+      transition: 0.25s ease;
+
+      box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+
+      background: white;
+
+      box-shadow:
+        0 10px 24px rgba(15, 23, 42, 0.10);
+    }
+
+    /* ===== DARK MODE ===== */
+
+    /* ===== DARK MODE ===== */
+
+    body.dark-mode {
+
+      --bg: #02040a;
+
+      --card: rgba(5, 10, 22, 0.82);
+
+      --card-border: rgba(255, 255, 255, 0.08);
+
+      --text: #f8fafc;
+
+      --text-soft: #94a3b8;
+
+      background:
+        radial-gradient(circle at left center,
+          rgba(0, 102, 255, 0.35),
+          transparent 18%),
+
+        radial-gradient(circle at right bottom,
+          rgba(168, 85, 247, 0.38),
+          transparent 22%),
+
+        #02040a;
+
+      color: #f8fafc;
+    }
+
+    /* ===== TITULO ===== */
+
+    body.dark-mode h1 {
+      background: linear-gradient(90deg,
+          #1677ff 0%,
+          #6aa8ff 30%,
+          #ffffff 58%,
+          #d8b4fe 80%,
+          #9333ea 100%);
+
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== CARDS ===== */
+
+    body.dark-mode .card,
+    body.dark-mode .instance-full {
+
+      background:
+        linear-gradient(145deg,
+          rgba(7, 13, 25, 0.92),
+          rgba(2, 5, 12, 0.95));
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.02),
+        0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ===== TEXTOS ===== */
+
+    body.dark-mode .card-title,
+    body.dark-mode .instances-title,
+    body.dark-mode .engine-name,
+    body.dark-mode .sql-drop-text,
+    body.dark-mode .info-value,
+    body.dark-mode .terminal-label {
+      color: #ffffff;
+    }
+
+    body.dark-mode .card-subtitle,
+    body.dark-mode .engine-version,
+    body.dark-mode .info-label,
+    body.dark-mode .sql-drop-hint,
+    body.dark-mode .form-group label,
+    body.dark-mode .terminal-title {
+      color: #94a3b8;
+    }
+
+    /* ===== INPUTS ===== */
+
+    body.dark-mode .form-group input {
+
+      background: #05070d;
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      color: white;
+    }
+
+    body.dark-mode .form-group input::placeholder {
+      color: #64748b;
+    }
+
+    body.dark-mode .form-group input:focus {
+
+      border-color: #2563eb;
+
+      background: #080b13;
+
+      box-shadow:
+        0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ===== MOTORES ===== */
+
+    body.dark-mode .engine-option label {
+
+      background: #04070d;
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    body.dark-mode .engine-option input:checked+label {
+
+      background:
+        linear-gradient(135deg,
+          rgba(0, 102, 255, 0.18),
+          rgba(15, 23, 42, 0.95));
+
+      border: 1.5px solid #1677ff;
+
+      box-shadow:
+        0 0 0 4px rgba(37, 99, 235, 0.10);
+    }
+
+    /* ===== SQL DROP ===== */
+
+    body.dark-mode .sql-drop {
+
+      background: #04070d;
+
+      border: 2px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    body.dark-mode .sql-drop:hover {
+
+      border-color: #2563eb;
+
+      background: rgba(10, 20, 40, 0.65);
+    }
+
+    /* ===== TERMINAL ===== */
+
+    body.dark-mode .terminal-body {
+
+      background: #000000;
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      color: #e2e8f0;
+
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    body.dark-mode .log-line {
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .log-line.info .msg {
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .log-line.success .msg {
+      color: #5eead4;
+    }
+
+    body.dark-mode .log-line.error .msg {
+      color: #f87171;
+    }
+
+    /* ===== TIMESTAMP ===== */
+
+    body.dark-mode .timestamp {
+      color: #22d3ee !important;
+    }
+
+    /* ===== CONNECTION ===== */
+
+    body.dark-mode .connection-info {
+
+      background: #05070d;
+
+      border: 1px solid rgba(255, 255, 255, 0.06);
+
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .conn-label {
+      color: #60a5fa;
+    }
+
+    /* ===== BADGES ===== */
+
+    body.dark-mode .badge-postgres {
+
+      background: rgba(20, 184, 166, 0.14);
+
+      color: #5eead4;
+    }
+
+    body.dark-mode .badge-mariadb {
+
+      background: rgba(37, 99, 235, 0.14);
+
+      color: #93c5fd;
+    }
+
+    body.dark-mode .status-badge {
+
+      background: rgba(16, 185, 129, 0.14);
+
+      color: #6ee7b7;
+    }
+
+    /* ===== BOTON ELIMINAR ===== */
+
+    body.dark-mode .btn-delete {
+
+      background: rgba(239, 68, 68, 0.10);
+
+      border: 1px solid rgba(239, 68, 68, 0.15);
+
+      color: #fca5a5;
+    }
+
+    body.dark-mode .btn-delete:hover {
+
+      background: #ef4444;
+
+      color: white;
+    }
+
+    /* ===== BOTON TEMA ===== */
+
+    body.dark-mode .theme-btn {
+
+      background: rgba(10, 15, 25, 0.92);
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      color: #ffffff;
+    }
+
+    /* ===== SCROLL ===== */
+
+    body.dark-mode ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Administrador de Bases de Datos</h1>
+
+  <div class="top-actions">
+    <button class="theme-btn" id="theme-toggle">
+      ☀️ TEMA
+    </button>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- FORMULARIO -->
+    <div class="card">
+
+      <div class="card-title">Crear nueva instancia de base de datos</div>
+      <div class="card-subtitle">
+        Configure su infraestructura de alto rendimiento en segundos.
+      </div>
+
+      <form id="provision-form">
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Nombre de la base de datos</label>
+            <input type="text" id="dbname" name="dbname" placeholder="p. ej. nimbus-prod-db" required>
+          </div>
+
+          <div class="form-group">
+            <label>Usuario administrador</label>
+            <input type="text" id="dbuser" name="dbuser" placeholder="admin_user" required>
+          </div>
+
+        </div>
+
+        <div class="engine-label">Seleccionar Motor</div>
+
+        <div class="engine-grid">
+
+          <div class="engine-option">
+            <input type="radio" name="engine" id="eng-postgres" value="postgresql" checked>
+
+            <label for="eng-postgres">
+              <span class="engine-icon">🐘</span>
+              <span class="engine-name">PostgreSQL</span>
+              <span class="engine-version">V15.3 STABLE</span>
+            </label>
+          </div>
+
+          <div class="engine-option">
+            <input type="radio" name="engine" id="eng-mariadb" value="mariadb">
+
+            <label for="eng-mariadb">
+              <span class="engine-icon">🐬</span>
+              <span class="engine-name">MariaDB</span>
+              <span class="engine-version">V10.11 LTS</span>
+            </label>
+          </div>
+
+        </div>
+
+        <div class="sql-label">Esquema Inicial (SQL)</div>
+
+        <div class="sql-drop" id="sql-drop">
+
+          <input type="file" name="sqlfile" id="sqlfile" accept=".sql">
+
+          <div class="sql-drop-icon">📄</div>
+
+          <div class="sql-drop-text">
+            Arrastra y suelta tu archivo SQL aquí
+          </div>
+
+          <div class="sql-drop-hint">
+            O haz clic para explorar tus archivos
+          </div>
+
+          <div id="sql-filename"></div>
+
+        </div>
+
+        <button type="submit" class="btn-create" id="btn-create">
+          🚀 Crear instancia
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="card">
+
+      <div class="terminal-header">
+
+        <div class="terminal-dots">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+        </div>
+
+        <span class="terminal-title">
+          REAL-TIME TERMINAL OUTPUT
+        </span>
+
+      </div>
+
+      <div class="terminal-body" id="logs"></div>
+
+    </div>
+
+  </div>
+
+  <!-- INSTANCIAS -->
+  <div class="instances-section">
+
+    <div class="instances-header">
+      <span class="instances-title">Active Instances</span>
+
+      <span class="instances-count" id="instances-count">
+        {{len .Instances}} Active Nodes
+      </span>
+    </div>
+
+    <div id="tabla-container">
+
+      {{range .Instances}}
+
+      <div class="instance-full">
+
+        <div class="instance-accent {{if eq .Engine " mariadb"}}accent-mariadb{{else}}accent-postgres{{end}}">
+        </div>
+
+        <div class="instance-body">
+
+          <div class="instance-top">
+
+            <div class="instance-meta">
+
+              <span style="font-weight:700;font-size:1rem">
+                {{.DBName}}
+              </span>
+
+              <span class="status-badge status-running">
+                <span class="status-dot"></span>
+                Running
+              </span>
+
+              <span class="engine-badge {{if eq .Engine " mariadb"}}badge-mariadb{{else}}badge-postgres{{end}}">
+                {{if eq .Engine "mariadb"}}
+                🐬 MariaDB
+                {{else}}
+                🐘 PostgreSQL
+                {{end}}
+              </span>
+
+            </div>
+
+            <button class="btn-delete" onclick="eliminar('{{.VMName}}')">
+              🗑 Eliminar
+            </button>
+
+          </div>
+
+          <div class="instance-info">
+
+            <div>
+              <div class="info-label">Host/IP</div>
+              <div class="info-value">{{.IP}}</div>
+            </div>
+
+            <div>
+              <div class="info-label">Puerto</div>
+              <div class="info-value">{{.Port}}</div>
+            </div>
+
+            <div>
+              <div class="info-label">Usuario</div>
+              <div class="info-value">{{.DBUser}}</div>
+            </div>
+
+            <div>
+              <div class="info-label">Creada</div>
+              <div class="info-value">
+                {{.CreatedAt.Format "02/01 15:04"}}
+              </div>
+            </div>
+
+          </div>
+
+          <div class="connection-info">
+
+            <span class="conn-label">Host:</span>
+            {{.IP}}
+
+            &nbsp;|&nbsp;
+
+            <span class="conn-label">Usuario:</span>
+            {{.DBUser}}
+
+            &nbsp;|&nbsp;
+
+            <span class="conn-label">Contraseña:</span>
+            {{.Password}}
+
+            &nbsp;|&nbsp;
+
+            <span class="conn-label">Acceso:</span>
+            {{.ConnectionString}}
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {{end}}
+
+    </div>
+
+  </div>
+
+  <script>
+    const sqlFile = document.getElementById('sqlfile');
+    const sqlFilename = document.getElementById('sql-filename');
+
+    sqlFile.addEventListener('change', () => {
+      if (sqlFile.files.length > 0) {
+        sqlFilename.textContent = '✓ ' + sqlFile.files[0].name;
+      }
+    });
+
+    document.getElementById('provision-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-create');
+      btn.disabled = true;
+      btn.textContent = '⏳ Creando instancia...';
+
+      const formData = new FormData(this);
+      try {
+        await fetch('/provision', { method: 'POST', body: formData });
+      } catch (err) {
+        console.error(err);
+      }
+
+      document.getElementById('dbname').value = '';
+      document.getElementById('dbuser').value = '';
+      sqlFile.value = '';
+      sqlFilename.textContent = '';
+      btn.disabled = false;
+      btn.textContent = '🚀 Crear instancia';
+
+      actualizarTabla();
+    });
+
+    function actualizarTabla() {
+      fetch('/')
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const newContenido = doc.getElementById('tabla-container');
+          const oldContenido = document.getElementById('tabla-container');
+          if (newContenido && oldContenido) {
+            oldContenido.replaceWith(newContenido);
+          }
+          const newCount = doc.getElementById('instances-count');
+          const oldCount = document.getElementById('instances-count');
+          if (newCount && oldCount) oldCount.textContent = newCount.textContent;
+        });
+    }
+
+    function eliminar(vmname) {
+      const formData = new FormData();
+      formData.append('vmname', vmname);
+      fetch('/delete', { method: 'POST', body: formData })
+        .then(() => actualizarTabla());
+    }
+
+    const logsDiv = document.getElementById('logs');
+    const evtSource = new EventSource('/logs');
+    evtSource.onmessage = function (e) {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      const text = e.data;
+      const match = text.match(/^(\[[0-9:\-\s]+\])/);
+
+      let timestamp = '';
+      let content = text;
+
+      if (match) {
+        timestamp = match[1];
+        content = text.replace(timestamp, '').trim();
+      }
+
+      if (text.includes('Error')) {
+
+        line.classList.add('error');
+
+        line.innerHTML = `
+    <span style="color:#2563eb;font-weight:700;">
+      ${timestamp}
+    </span>
+    <span class="msg">${content}</span>
+  `;
+
+      } else if (text.includes('OK') || text.includes('desplegado')) {
+
+        line.classList.add('success');
+
+        line.innerHTML = `
+    <span style="color:#2563eb;font-weight:700;">
+      ${timestamp}
+    </span>
+    <span class="msg">${content}</span>
+  `;
+
+      } else {
+
+        line.classList.add('info');
+
+        line.innerHTML = `
+    <span style="color:#2563eb;font-weight:700;">
+      ${timestamp}
+    </span>
+    <span class="msg">${content}</span>
+  `;
+      }
+      logsDiv.appendChild(line);
+      logsDiv.scrollTop = logsDiv.scrollHeight;
+    };
+
+    /* ===== THEME TOGGLE ===== */
+
+    const themeBtn = document.getElementById('theme-toggle');
+
+    themeBtn.addEventListener('click', () => {
+
+      document.body.classList.toggle('dark-mode');
+
+      if (document.body.classList.contains('dark-mode')) {
+        themeBtn.innerHTML = '🌙 TEMA';
+      } else {
+        themeBtn.innerHTML = '☀️ TEMA';
+      }
+
+    });
+  </script>
+
+</body>
+
+</html>
